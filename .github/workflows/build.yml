@@ -24,7 +24,6 @@ jobs:
           npx cap sync android
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' $M
-          sed -i 's/<resources>/<resources><item name="android:windowFullscreen" type="bool">true<\/item>/' android/app/src/main/res/values/styles.xml || true
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
