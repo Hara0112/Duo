@@ -1,0 +1,33 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Giải nén game
+        run: |
+          if [ -f dimraeth_game.zip ]; then rm -rf www && unzip -q dimraeth_game.zip; fi
+          ls www | head
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Tạo project Android (Capacitor)
+        run: |
+          npm init -y >/dev/null
+          npm i @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init Dimraeth com.hara.dimraeth --web-dir www
+          npx cap add android
+          npx cap sync android
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' $M
+          sed -i 's/<resources>/<resources><item name="android:windowFullscreen" type="bool">true<\/item>/' android/app/src/main/res/values/styles.xml || true
+      - name: Build APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dimraeth-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
