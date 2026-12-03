@@ -22,8 +22,6 @@ jobs:
           npx cap init Dimraeth com.hara.dimraeth --web-dir www
           npx cap add android
           npx cap sync android
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' $M
       - name: Build APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
